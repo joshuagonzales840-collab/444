@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function admin() {
+      return signedIn()
+        && request.auth.token.email == 'joshuagonzales840@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email;
+      allow read: if signedIn() && (request.auth.uid == userId || admin());
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'price', 'category', 'status', 'description', 'image', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.image is string
+        && request.resource.data.image.size() < 700000;
+      allow update, delete: if admin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'userId', 'name', 'email', 'phone', 'address', 'method', 'items',
+          'sub', 'discount', 'total', 'paymentStatus', 'orderStatus', 'createdAt'
+        ])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 80
+        && request.resource.data.orderStatus == 'pending'
+        && request.resource.data.paymentStatus in ['unpaid', 'pending']
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0;
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || admin());
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['orderStatus'])
+        && request.resource.data.orderStatus in ['pending', 'processing', 'completed', 'cancelled'];
+      allow delete: if false;
+    }
+
+    match /mail/{mailId} {
+      allow read, write: if false;
+    }
+  }
+}
