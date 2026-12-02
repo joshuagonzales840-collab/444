@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Skambordix Skate Shop</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css?v=8">
+    <link rel="stylesheet" href="css/account.css">
+    <link rel="stylesheet" href="css/reports.css?v=3">
+    <link rel="stylesheet" href="css/admin-dashboard.css?v=4">
+</head>
+<body>
+    <main class="reports-page admin-page">
+        <section id="admin-login" class="reports-notice" hidden>
+            <p id="admin-login-message">Sign in with the configured administrator account to continue.</p>
+            <button id="admin-resend-verification" class="reports-button" type="button" hidden>Resend verification email</button>
+            <a id="admin-login-link" class="reports-button" href="account.html#login">Sign in</a>
+        </section>
+        <p id="admin-message" class="reports-message" role="status" aria-live="polite"></p>
+
+        <div id="admin-content" hidden>
+            <aside class="admin-sidebar">
+                <a class="admin-brand" href="index.html" aria-label="Skambordix home">
+                    <span class="admin-brand-mark">S</span>
+                    <span>
+                        <strong>Skambordix</strong>
+                        <small>Admin console</small>
+                    </span>
+                </a>
+                <nav class="admin-navigation" aria-label="Admin navigation">
+                    <button class="admin-nav-item active" type="button" data-admin-nav="overview">
+                        <span aria-hidden="true">⌂</span> Overview
+                    </button>
+                    <button class="admin-nav-item" type="button" data-admin-nav="products">
+                        <span aria-hidden="true">▦</span> Products
+                    </button>
+                    <button class="admin-nav-item" type="button" data-admin-nav="orders">
+                        <span aria-hidden="true">≡</span> Orders
+                    </button>
+                    <button class="admin-nav-item" type="button" data-admin-nav="customers">
+                        <span aria-hidden="true">♙</span> Customers
+                    </button>
+                </nav>
+                <div class="admin-sidebar-footer">
+                    <a href="reports.html">Sales reports</a>
+                    <a data-session-logout href="account.html" hidden>Sign out</a>
+                </div>
+            </aside>
+
+            <div class="admin-workspace">
+                <header class="admin-topbar">
+                    <div>
+                        <p>STORE MANAGEMENT</p>
+                        <h1 id="admin-page-title">Overview</h1>
+                    </div>
+                    <a class="admin-view-store" href="index.html">View store</a>
+                </header>
+
+                <section class="admin-panel active" data-admin-panel="overview">
+                    <form id="admin-filter" class="reports-filter admin-filter">
+                        <div>
+                            <label for="admin-date-from">From</label>
+                            <input id="admin-date-from" name="from" type="date" required>
+                        </div>
+                        <div>
+                            <label for="admin-date-to">To</label>
+                            <input id="admin-date-to" name="to" type="date" required>
+                        </div>
+                        <button class="reports-button" type="submit">Apply filter</button>
+                        <button id="admin-export" class="reports-button reports-button-secondary" type="button">Export PDF</button>
+                    </form>
+
+                    <div class="reports-summary admin-summary" aria-label="Store summary">
+                        <article class="reports-card"><p>Orders in range</p><strong id="admin-order-count">0</strong></article>
+                        <article class="reports-card"><p>Sales excluding cancelled</p><strong id="admin-sales-total">₱0.00</strong></article>
+                        <article class="reports-card"><p>Paid sales</p><strong id="admin-paid-total">₱0.00</strong></article>
+                        <article class="reports-card"><p>Registered accounts</p><strong id="admin-customer-count">0</strong></article>
+                    </div>
+
+                    <section class="reports-orders admin-section">
+                        <div class="reports-table-heading">
+                            <h2>Orders in selected dates</h2>
+                            <span id="admin-overview-order-range"></span>
+                        </div>
+                        <div class="reports-table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th>
+                                    <th scope="col">Payment</th><th scope="col">Total</th><th scope="col">Order status</th>
+                                </tr></thead>
+                                <tbody id="admin-overview-orders-body"></tbody>
+                            </table>
+                            <p id="admin-overview-orders-empty" class="reports-empty" hidden>No orders found for this date range.</p>
+                            <p id="admin-overview-order-limit" class="admin-limit" hidden>Showing the latest 250 orders. Narrow the date range to see fewer orders.</p>
+                        </div>
+                    </section>
+                </section>
+
+            <section class="reports-orders admin-section admin-panel" data-admin-panel="products">
+                <div class="reports-table-heading">
+                    <h2>Add product</h2>
+                    <span>Upload a product image and enter the product details</span>
+                </div>
+                <form id="add-product-form" class="admin-product-form" enctype="multipart/form-data">
+                    <div>
+                        <label for="product-name">Product name</label>
+                        <input id="product-name" name="name" type="text" maxlength="150" required>
+                    </div>
+                    <div>
+                        <label for="product-price">Price</label>
+                        <input id="product-price" name="price" type="number" min="0.01" step="0.01" required>
+                    </div>
+                    <div>
+                        <label for="product-category">Category</label>
+                        <select id="product-category" name="category" required>
+                            <option value="signature">Signature</option>
+                            <option value="elite">Elite</option>
+                            <option value="street">Street</option>
+                            <option value="accessories">Accessories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="product-status">Badge</label>
+                        <select id="product-status" name="status">
+                            <option value="">No badge</option>
+                            <option value="new">New</option>
+                            <option value="popular">Popular</option>
+                            <option value="sale">Sale</option>
+                        </select>
+                    </div>
+                    <div class="admin-product-wide">
+                        <label for="product-image-file">Product image</label>
+                        <input id="product-image-file" name="image" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" required>
+                        <p class="admin-import-help">Accepted: JPG, PNG, GIF, or WEBP. Maximum size: 5 MB.</p>
+                    </div>
+                    <div class="admin-product-wide">
+                        <label for="product-description">Description</label>
+                        <textarea id="product-description" name="description" rows="3" maxlength="1000" required></textarea>
+                    </div>
+                    <button id="add-product-button" class="reports-button" type="submit">Add product</button>
+                </form>
+
+                <div class="reports-table-wrap admin-product-list">
+                    <table>
+                        <thead><tr>
+                            <th scope="col">Product</th><th scope="col">Category</th><th scope="col">Price</th>
+                            <th scope="col">Badge</th><th scope="col">Image</th>
+                        </tr></thead>
+                        <tbody id="admin-products-body"></tbody>
+                    </table>
+                    <p id="admin-products-empty" class="reports-empty" hidden>No products have been added.</p>
+                </div>
+            </section>
+
+            <section class="reports-orders admin-section admin-panel" data-admin-panel="orders">
+                <div class="reports-table-heading">
+                    <h2>Manage orders</h2>
+                    <span id="admin-order-range"></span>
+                </div>
+                <div class="reports-table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th>
+                            <th scope="col">Payment</th><th scope="col">Total</th><th scope="col">Order status</th>
+                        </tr></thead>
+                        <tbody id="admin-orders-body"></tbody>
+                    </table>
+                    <p id="admin-orders-empty" class="reports-empty" hidden>No orders found for this date range.</p>
+                    <p id="admin-order-limit" class="admin-limit" hidden>Showing the latest 250 orders. Narrow the date range to see fewer orders.</p>
+                </div>
+            </section>
+
+            <section class="reports-orders admin-section admin-panel" data-admin-panel="customers">
+                <div class="reports-table-heading">
+                    <h2>Customer accounts</h2>
+                    <span>View-only customer account report</span>
+                </div>
+                <form id="customer-search" class="admin-search">
+                    <label for="customer-query">Search name or email</label>
+                    <input id="customer-query" name="q" type="search" maxlength="100">
+                    <button class="reports-button" type="submit">Search</button>
+                </form>
+                <div class="reports-table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Account created</th>
+                            <th scope="col">Orders</th><th scope="col">Sales</th><th scope="col">Last order</th>
+                        </tr></thead>
+                        <tbody id="admin-customers-body"></tbody>
+                    </table>
+                    <p id="admin-customers-empty" class="reports-empty" hidden>No customer accounts found.</p>
+                    <p id="admin-customer-limit" class="admin-limit" hidden>Showing at most 200 accounts. Add a name or email to narrow the results.</p>
+                </div>
+            </section>
+            </div>
+        </div>
+        <section id="admin-print-report" class="admin-print-report" hidden aria-label="Sales export report">
+            <header>
+                <p>SKAMBORDIX SKATE SHOP</p>
+                <h1>Sales report</h1>
+                <p id="admin-print-range"></p>
+            </header>
+            <div class="admin-print-summary">
+                <p>Orders: <strong id="admin-print-order-count"></strong></p>
+                <p>Sales excluding cancelled: <strong id="admin-print-sales-total"></strong></p>
+                <p>Paid sales: <strong id="admin-print-paid-total"></strong></p>
+            </div>
+            <table>
+                <thead><tr>
+                    <th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th>
+                    <th scope="col">Payment</th><th scope="col">Order status</th><th scope="col">Total</th>
+                </tr></thead>
+                <tbody id="admin-print-orders-body"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script type="module" src="js/firebase.js"></script>
+    <script src="js/admin-dashboard.js?v=8"></script>
+    <script src="js/session-nav.js?v=2"></script>
+</body>
+</html>
